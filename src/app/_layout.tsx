@@ -1,18 +1,43 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { QueryClientProvider, queryClient } from '@/common/config/react-query';
+import { AuthContextProvider } from '@/auth/context/authContext';
+import { DictionaryContextProvider } from '@/dictionary/context/dictionaryContext';
+import { FlashCardsContextProvider } from '@/flash-cards/context/flashCardsContext';
+import Header from '@/common/components/ui/Header';
+import { Toaster } from '@/common/components/ui';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <GestureHandlerRootView style={styles.root}>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <QueryClientProvider client={queryClient}>
+            <AuthContextProvider>
+              <DictionaryContextProvider>
+                <FlashCardsContextProvider>
+                  <View style={styles.root}>
+                    <StatusBar style="auto" />
+                    <Header />
+                    <Stack screenOptions={{ headerShown: false }} />
+                    <Toaster />
+                  </View>
+                </FlashCardsContextProvider>
+              </DictionaryContextProvider>
+            </AuthContextProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

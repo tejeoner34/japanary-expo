@@ -1,0 +1,52 @@
+[build]
+  command = "npx expo export -p web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[dev]
+  command = "npx expo start --web"
+  port = 8888
+  targetPort = 8081
+  framework = "#custom"
+  autoLaunch = false
+
+[[redirects]]
+  from = "/proxy/jisho"
+  to = "https://jisho.org/api/v1/search/words"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/proxy/tatoeba"
+  to = "https://tatoeba.org/en/api_v0/search"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/dictionary/search-ai"
+  to = "/.netlify/functions/search-ai"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/dictionary/compare-words"
+  to = "/.netlify/functions/compare-words"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/dictionary/meaning-in-japanese"
+  to = "/.netlify/functions/meaning-in-japanese"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
