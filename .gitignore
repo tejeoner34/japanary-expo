@@ -46,3 +46,6 @@ example
 
 # development tasks related
 development/*
+
+# private/local docs
+README.private.md
