@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: 'Dictionary', path: '/' },
   { label: 'Compare', path: '/dictionary/compare' },
   { label: 'Meaning', path: '/dictionary/meaning' },
-];
+] as const;
 
 export default function Header() {
   const theme = useTheme();
@@ -29,23 +29,21 @@ export default function Header() {
         },
       ]}>
       <View style={styles.nav}>
-        {NAV_ITEMS.map(({ label, path }) =>
-          path === '/dictionary/search' || pathname.startsWith('/dictionary/search') ? null : (
-            <Pressable
-              key={label}
-              onPress={() => router.push(path)}
-              style={[
-                styles.navItem,
-                {
-                  backgroundColor: isActive(path) ? theme.backgroundElement : 'transparent',
-                },
-              ]}>
-              <Text style={[styles.navText, { color: theme.text, opacity: isActive(path) ? 1 : 0.7 }]}>
-                {label}
-              </Text>
-            </Pressable>
-          )
-        )}
+        {NAV_ITEMS.map(({ label, path }) => (
+          <Pressable
+            key={label}
+            onPress={() => router.push(path)}
+            style={[
+              styles.navItem,
+              {
+                backgroundColor: isActive(path) ? theme.backgroundElement : 'transparent',
+              },
+            ]}>
+            <Text style={[styles.navText, { color: theme.text, opacity: isActive(path) ? 1 : 0.7 }]}>
+              {label}
+            </Text>
+          </Pressable>
+        ))}
       </View>
       {isUserLogged ? (
         <Pressable onPress={() => signOutUser()} style={styles.logout}>
