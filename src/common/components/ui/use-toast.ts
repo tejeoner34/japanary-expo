@@ -9,12 +9,13 @@ export interface ToastProps {
   variant?: ToastVariant;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  duration?: number;
 }
 
 type ToasterToast = ToastProps;
 
-const TOAST_LIMIT = 1;
-const TOAST_REMOVE_DELAY = 1000000;
+const TOAST_LIMIT = 3;
+const TOAST_REMOVE_DELAY = 4000;
 
 type ActionType = {
   ADD_TOAST: 'ADD_TOAST';
@@ -54,9 +55,10 @@ interface State {
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
-const addToRemoveQueue = (toastId: string) => {
-  if (toastTimeouts.has(toastId)) {
-    return;
+const addToRemoveQueue = (toastId: string, duration = TOAST_REMOVE_DELAY) => {
+  const existing = toastTimeouts.get(toastId);
+  if (existing) {
+    clearTimeout(existing);
   }
 
   const timeout = setTimeout(() => {
@@ -65,7 +67,7 @@ const addToRemoveQueue = (toastId: string) => {
       type: 'REMOVE_TOAST',
       toastId,
     });
-  }, TOAST_REMOVE_DELAY);
+  }, duration);
 
   toastTimeouts.set(toastId, timeout);
 };
@@ -90,10 +92,10 @@ export const reducer = (state: State, action: Action): State => {
       const { toastId } = action;
 
       if (toastId) {
-        addToRemoveQueue(toastId);
+        addToRemoveQueue(toastId, 0);
       } else {
         state.toasts.forEach((toast) => {
-          addToRemoveQueue(toast.id);
+          addToRemoveQueue(toast.id!, 0);
         });
       }
 
@@ -128,6 +130,19 @@ const listeners: ((state: State) => void)[] = [];
 let memoryState: State = { toasts: [] };
 
 function dispatch(action: Action) {
+  if (action.type === 'REMOVE_TOAST') {
+    if (action.toastId === undefined) {
+      for (const timeout of toastTimeouts.values()) clearTimeout(timeout);
+      toastTimeouts.clear();
+    } else {
+      const timeout = toastTimeouts.get(action.toastId);
+      if (timeout) {
+        clearTimeout(timeout);
+        toastTimeouts.delete(action.toastId);
+      }
+    }
+  }
+
   memoryState = reducer(memoryState, action);
   listeners.forEach((listener) => {
     listener(memoryState);
@@ -157,6 +172,8 @@ function toast({ ...props }: Toast) {
       },
     },
   });
+
+  addToRemoveQueue(id, props.duration);
 
   return {
     id,
