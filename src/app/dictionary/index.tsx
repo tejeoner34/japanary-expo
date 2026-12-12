@@ -13,8 +13,7 @@ export default function DictionaryScreen() {
   };
 
   return (
-    <DictionaryModuleLayout>
-      <Form onSubmit={handleSearch} hasDeleteAction />
+    <DictionaryModuleLayout searchBar={<Form onSubmit={handleSearch} hasDeleteAction />}>
       <View style={styles.texts}>
         <CustomText tag="h1" text="Japanese Dictionary" />
         <CustomText tag="p" text="Search for a word in Kanji, Hiragana or Katakana. Ex: 辞書" styles={{ textAlign: 'center' }} />

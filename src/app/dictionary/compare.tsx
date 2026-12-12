@@ -19,11 +19,7 @@ export default function WordComparison() {
   };
 
   return (
-    <DictionaryModuleLayout>
-      <View style={styles.formWrapper}>
-        <MultiWordForm onSubmit={handleCompare} />
-      </View>
-
+    <DictionaryModuleLayout searchBar={<MultiWordForm onSubmit={handleCompare} />}>
       {isCompareWordsLoading && (
         <View style={styles.centerWrapper}>
           <Spinner size="large">
@@ -59,9 +55,6 @@ export default function WordComparison() {
 }
 
 const styles = StyleSheet.create({
-  formWrapper: {
-    alignSelf: 'stretch',
-  },
   centerWrapper: {
     flex: 1,
     justifyContent: 'center',

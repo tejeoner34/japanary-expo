@@ -34,9 +34,8 @@ export default function SearchResultsScreen() {
   }, [query, searchWord]);
 
   return (
-    <DictionaryModuleLayout>
-      <Form onSubmit={handleSearch} value={query} hasDeleteAction />
-
+    <DictionaryModuleLayout
+      searchBar={<Form onSubmit={handleSearch} value={query} hasDeleteAction />}>
       {showNoResultsTpl && (
         <View style={styles.noResults}>
           <CustomText tag="h2" text="No Results Found" />

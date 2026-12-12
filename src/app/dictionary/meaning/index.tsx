@@ -49,9 +49,7 @@ export default function MeaningScreen() {
   };
 
   return (
-    <DictionaryModuleLayout>
-      <Form onSubmit={handleSearch} hasDeleteAction />
-
+    <DictionaryModuleLayout searchBar={<Form onSubmit={handleSearch} hasDeleteAction />}>
       {!meaningResult && !isMeaningLoading && (
         <View style={styles.emptyTexts}>
           <CustomText tag="h1" text="日本語の意味を見る" />
