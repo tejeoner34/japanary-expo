@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFlashCardsContext } from '@/flash-cards/hooks/useFlashCardsContext';
 import { Button, Spinner } from '@/common/components/ui';
 import CustomText from '@/common/components/ui/CustomText';
@@ -23,6 +24,7 @@ interface StudyFlashCardProps {
 
 export default function StudyFlashCard({ cardsToStudy }: StudyFlashCardProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [currentFlashCard, setCurrentFlashCard] = useState(cardsToStudy[0]);
 
@@ -40,6 +42,11 @@ export default function StudyFlashCard({ cardsToStudy }: StudyFlashCardProps) {
 
   const onShowResult = () => {
     setIsAnswerVisible(true);
+  };
+
+  const handleSincronizeDeck = () => {
+    const deck = decks.find((d) => d.id === currentFlashCard.deckId);
+    if (deck) sincronizeDeck(deck);
   };
 
   const handleDifficultySelection = (grade: Grade) => {
@@ -105,49 +112,60 @@ export default function StudyFlashCard({ cardsToStudy }: StudyFlashCardProps) {
   if (isEditDeckLoading) return <Spinner />;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topBar}>
-        <View style={styles.topBarButtons}>
-          <Button variant="secondary" onPress={() => setIsFormVisible(true)}>
-            Edit
-          </Button>
-          <Button variant="secondary" onPress={() => setIsDeleteFlashcardDialogVisible(true)}>
-            Delete
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled">
+        <View style={styles.topBar}>
+          <View style={styles.topBarButtons}>
+            <Button variant="secondary" onPress={() => setIsFormVisible(true)}>
+              Edit
+            </Button>
+            <Button variant="secondary" onPress={() => setIsDeleteFlashcardDialogVisible(true)}>
+              Delete
+            </Button>
+          </View>
+          <View>
+            <Text style={{ color: theme.text }}>{cardsToStudy.length}</Text>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <CustomText
+            tag="p"
+            text={currentFlashCard.front}
+            styles={{ fontSize: 20, textAlign: 'center' }}
+          />
+          {isAnswerVisible && (
+            <>
+              {imagesTpl()}
+              <CustomText
+                tag="p"
+                text={currentFlashCard.back}
+                styles={{ fontSize: 20, textAlign: 'center', marginTop: Spacing.five }}
+              />
+            </>
+          )}
+        </View>
+      </ScrollView>
+
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+            paddingBottom: Math.max(insets.bottom, Spacing.three),
+          },
+        ]}>
+        <View style={styles.footerActions}>
+          {difficultyButtons()}
+          {showResultButton()}
+          <Button variant="secondary" onPress={handleSincronizeDeck}>
+            Update deck
           </Button>
         </View>
-        <View>
-          <Text style={{ color: theme.text }}>{cardsToStudy.length}</Text>
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <CustomText tag="p" text={currentFlashCard.front} styles={{ fontSize: 20, textAlign: 'center' }} />
-        {isAnswerVisible && (
-          <>
-            {imagesTpl()}
-            <CustomText
-              tag="p"
-              text={currentFlashCard.back}
-              styles={{ fontSize: 20, textAlign: 'center', marginTop: Spacing.five }}
-            />
-          </>
-        )}
-      </View>
-
-      <View style={styles.bottomUpdate}>
-        <Button
-          variant="secondary"
-          onPress={() => {
-            const deck = decks.find((d) => d.id === currentFlashCard.deckId);
-            if (deck) sincronizeDeck(deck);
-          }}
-        >
-          Update deck
-        </Button>
-      </View>
-      <View style={styles.bottomRow}>
-        {difficultyButtons()}
-        {showResultButton()}
       </View>
 
       <FlashCardForm
@@ -169,10 +187,20 @@ export default function StudyFlashCard({ cardsToStudy }: StudyFlashCardProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: 'center',
     width: '100%',
+  },
+  scroll: {
+    flex: 1,
+    width: '100%',
+  },
+  content: {
+    flexGrow: 1,
+    padding: Spacing.four,
+    paddingBottom: Spacing.six,
+    gap: Spacing.three,
+    alignItems: 'center',
   },
   topBar: {
     flexDirection: 'row',
@@ -201,17 +229,17 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: Spacing.two,
   },
-  bottomUpdate: {
+  footer: {
     width: '100%',
-    alignItems: 'center',
-    marginTop: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  bottomRow: {
-    width: '100%',
+  footerActions: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
     flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
     gap: Spacing.two,
-    marginTop: Spacing.three,
   },
 });

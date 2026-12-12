@@ -32,9 +32,7 @@ export default function StudyPage() {
 
   return (
     <ProtectedRoute>
-      <FlashCardsModuleLayout>
-        <StudyFlashCard cardsToStudy={deck.cards.pedingStudyCards} />
-      </FlashCardsModuleLayout>
+      <StudyFlashCard cardsToStudy={deck.cards.pedingStudyCards} />
     </ProtectedRoute>
   );
 }
