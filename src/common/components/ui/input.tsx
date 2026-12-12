@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.three,
-    fontSize: 14,
+    fontSize: 16,
   },
   label: {
     fontSize: 14,
