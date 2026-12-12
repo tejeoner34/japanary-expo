@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextStyle, ViewStyle } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -35,6 +35,8 @@ export function Button({
   const theme = useTheme();
 
   const isDisabled = disabled || loading;
+  const foreground = foregroundByVariant[variant](theme);
+
   return (
     <Pressable
       disabled={isDisabled}
@@ -49,9 +51,9 @@ export function Button({
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={foregroundByVariant[variant](theme)} />
+        <ActivityIndicator color={foreground} />
       ) : (
-        children
+        <Text style={[styles.text, textBySize[size], { color: foreground }]}>{children}</Text>
       )}
     </Pressable>
   );
@@ -88,11 +90,22 @@ const stylesBySize: Record<ButtonSize, ViewStyle> = {
   icon: { height: 40, width: 40, borderRadius: Spacing.two },
 };
 
+const textBySize: Record<ButtonSize, TextStyle> = {
+  default: { fontSize: 14 },
+  sm: { fontSize: 13 },
+  lg: { fontSize: 16 },
+  icon: { fontSize: 18 },
+};
+
 const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+  },
+  text: {
+    fontWeight: '600',
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.85,

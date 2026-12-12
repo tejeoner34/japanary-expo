@@ -9,9 +9,11 @@ import { DictionaryContextProvider } from '@/dictionary/context/dictionaryContex
 import { FlashCardsContextProvider } from '@/flash-cards/context/flashCardsContext';
 import Header from '@/common/components/ui/Header';
 import { Toaster } from '@/common/components/ui';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const theme = useTheme();
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={styles.root}>
@@ -20,7 +22,7 @@ export default function RootLayout() {
             <AuthContextProvider>
               <DictionaryContextProvider>
                 <FlashCardsContextProvider>
-                  <View style={styles.root}>
+                  <View style={[styles.root, { backgroundColor: theme.background }]}>
                     <StatusBar style="auto" />
                     <Header />
                     <Stack screenOptions={{ headerShown: false }} />
