@@ -1,7 +1,30 @@
 import { ScrollView, StyleSheet } from 'react-native';
+import { RefreshableScrollView } from '@/common/components/ui';
 import { Spacing } from '@/constants/theme';
 
-export default function FlashCardsModuleLayout({ children }: { children?: React.ReactNode }) {
+type FlashCardsModuleLayoutProps = {
+  children?: React.ReactNode;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+};
+
+export default function FlashCardsModuleLayout({
+  children,
+  onRefresh,
+  refreshing,
+}: FlashCardsModuleLayoutProps) {
+  if (onRefresh) {
+    return (
+      <RefreshableScrollView
+        onRefresh={onRefresh}
+        refreshing={refreshing}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled">
+        {children}
+      </RefreshableScrollView>
+    );
+  }
+
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {children}

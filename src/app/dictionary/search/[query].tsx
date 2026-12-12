@@ -1,17 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import DictionaryModuleLayout from '@/dictionary/layout/DictionaryModuleLayout';
 import { useDictionaryContext } from '@/dictionary/hooks/useDictionaryContext';
 import CustomText from '@/common/components/ui/CustomText';
 import SearchResultsList from '@/dictionary/components/SearchResultsList';
 import SampleSentenceSection from '@/dictionary/components/SampleSentenceSection';
 import Form from '@/dictionary/components/Form';
+import { RefreshableScrollView } from '@/common/components/ui';
 import { Spacing } from '@/constants/theme';
 
 export default function SearchResultsScreen() {
   const router = useRouter();
   const { query } = useLocalSearchParams<{ query: string }>();
+  const [refreshing, setRefreshing] = useState(false);
 
   const {
     searchWord,
@@ -19,12 +21,22 @@ export default function SearchResultsScreen() {
     searchedWordResult,
     isSampleSentenceLoading,
     isSearchWordLoading,
+    refreshSearch,
   } = useDictionaryContext();
 
   const showNoResultsTpl = !searchedWordResult.length && !isSearchWordLoading;
 
   const handleSearch = (word: string) => {
     router.push(`/dictionary/search/${word}`);
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshSearch();
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   useEffect(() => {
@@ -36,30 +48,34 @@ export default function SearchResultsScreen() {
   return (
     <DictionaryModuleLayout
       searchBar={<Form onSubmit={handleSearch} value={query} hasDeleteAction />}>
-      {showNoResultsTpl && (
-        <View style={styles.noResults}>
-          <CustomText tag="h2" text="No Results Found" />
-        </View>
-      )}
-
-      {!showNoResultsTpl && (
-        <ScrollView style={styles.results} contentContainerStyle={styles.resultsContent}>
-          <View style={styles.meanings}>
-            <CustomText tag="h3" text="Meanings" />
-            <SearchResultsList
-              searchResultsList={searchedWordResult}
-              isLoading={isSearchWordLoading}
-            />
+      <RefreshableScrollView
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        style={styles.results}
+        contentContainerStyle={styles.resultsContent}>
+        {showNoResultsTpl ? (
+          <View style={styles.noResults}>
+            <CustomText tag="h2" text="No Results Found" />
           </View>
+        ) : (
+          <>
+            <View style={styles.meanings}>
+              <CustomText tag="h3" text="Meanings" />
+              <SearchResultsList
+                searchResultsList={searchedWordResult}
+                isLoading={isSearchWordLoading}
+              />
+            </View>
 
-          <View style={styles.sentences}>
-            <SampleSentenceSection
-              exampleSentences={sampleSentences}
-              isLoading={isSampleSentenceLoading}
-            />
-          </View>
-        </ScrollView>
-      )}
+            <View style={styles.sentences}>
+              <SampleSentenceSection
+                exampleSentences={sampleSentences}
+                isLoading={isSampleSentenceLoading}
+              />
+            </View>
+          </>
+        )}
+      </RefreshableScrollView>
     </DictionaryModuleLayout>
   );
 }
@@ -72,6 +88,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   resultsContent: {
+    flexGrow: 1,
     gap: Spacing.four,
     paddingBottom: Spacing.five,
   },

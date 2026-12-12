@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import DictionaryModuleLayout from '@/dictionary/layout/DictionaryModuleLayout';
 import CustomText from '@/common/components/ui/CustomText';
-import { Button, Spinner } from '@/common/components/ui';
+import { Button, RefreshableScrollView, Spinner } from '@/common/components/ui';
 import { useDictionaryContext } from '@/dictionary/hooks/useDictionaryContext';
 import Form from '@/dictionary/components/Form';
 import { useFlashCardsContext } from '@/flash-cards/hooks/useFlashCardsContext';
@@ -15,12 +15,14 @@ export default function MeaningScreen() {
   const router = useRouter();
   const { query } = useLocalSearchParams<{ query?: string }>();
 
-  const { searchMeaning, meaningResult, isMeaningLoading } = useDictionaryContext();
+  const { searchMeaning, meaningResult, isMeaningLoading, refreshMeaning } =
+    useDictionaryContext();
 
   const { decks, createFlashCard, getDefaultDeck } = useFlashCardsContext();
 
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [newCard, setNewCard] = useState<FlashCard | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (query) {
@@ -48,40 +50,55 @@ export default function MeaningScreen() {
     setIsFormVisible(false);
   };
 
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshMeaning();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
     <DictionaryModuleLayout searchBar={<Form onSubmit={handleSearch} hasDeleteAction />}>
-      {!meaningResult && !isMeaningLoading && (
-        <View style={styles.emptyTexts}>
-          <CustomText tag="h1" text="日本語の意味を見る" />
-          <CustomText
-            tag="p"
-            text="Ask the AI for the meaning in Japanese. Ex: おはようございます"
-            styles={{ textAlign: 'center' }}
-          />
-        </View>
-      )}
-
-      {isMeaningLoading && (
-        <View style={styles.centerWrapper}>
-          <Spinner size="large">
-            <CustomText tag="p" text="Fetching meaning..." />
-          </Spinner>
-        </View>
-      )}
-
-      {meaningResult && !isMeaningLoading && (
-        <ScrollView style={styles.result}>
-          <View style={styles.resultHeader}>
-            <CustomText tag="h2" text="Result" />
-            <Button variant="default" onPress={openForm}>
-              Create Flashcard
-            </Button>
+      <RefreshableScrollView
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        style={styles.result}
+        contentContainerStyle={styles.resultContent}>
+        {!meaningResult && !isMeaningLoading && (
+          <View style={styles.emptyTexts}>
+            <CustomText tag="h1" text="日本語の意味を見る" />
+            <CustomText
+              tag="p"
+              text="Ask the AI for the meaning in Japanese. Ex: おはようございます"
+              styles={{ textAlign: 'center' }}
+            />
           </View>
-          <View>
-            <CustomText tag="p" text={meaningResult} styles={{ lineHeight: 22 }} />
+        )}
+
+        {isMeaningLoading && (
+          <View style={styles.centerWrapper}>
+            <Spinner size="large">
+              <CustomText tag="p" text="Fetching meaning..." />
+            </Spinner>
           </View>
-        </ScrollView>
-      )}
+        )}
+
+        {meaningResult && !isMeaningLoading && (
+          <>
+            <View style={styles.resultHeader}>
+              <CustomText tag="h2" text="Result" />
+              <Button variant="default" onPress={openForm}>
+                Create Flashcard
+              </Button>
+            </View>
+            <View>
+              <CustomText tag="p" text={meaningResult} styles={{ lineHeight: 22 }} />
+            </View>
+          </>
+        )}
+      </RefreshableScrollView>
 
       {isFormVisible && newCard && (
         <FlashCardForm
@@ -110,6 +127,11 @@ const styles = StyleSheet.create({
   result: {
     alignSelf: 'stretch',
     marginTop: Spacing.four,
+  },
+  resultContent: {
+    flexGrow: 1,
+    gap: Spacing.four,
+    paddingBottom: Spacing.five,
   },
   resultHeader: {
     flexDirection: 'row',

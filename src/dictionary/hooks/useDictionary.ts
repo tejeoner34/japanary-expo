@@ -25,6 +25,7 @@ export const useDictionary = (repository: DictionaryRepository = defaultReposito
     data: searchedWordResult = [],
     isLoading: isSearchWordLoading,
     isError: isSearchedWordResultError,
+    refetch: refetchSearchWord,
   } = useQuery({
     queryKey: ['searchedWordResult', word],
     queryFn: () => repository.searchWord(word),
@@ -35,6 +36,7 @@ export const useDictionary = (repository: DictionaryRepository = defaultReposito
     data: sampleSentences = [],
     isLoading: isSampleSentenceLoading,
     isError: isSampleSentencesError,
+    refetch: refetchSampleSentences,
   } = useQuery({
     queryKey: ['sampleSentences', word],
     queryFn: () => repository.searchSampleSenteces(word),
@@ -45,6 +47,7 @@ export const useDictionary = (repository: DictionaryRepository = defaultReposito
     data: meaningResult = '',
     isLoading: isMeaningLoading,
     isError: isMeaningError,
+    refetch: refetchMeaningResult,
   } = useQuery({
     queryKey: ['meaningResult', meaningWord],
     queryFn: () => repository.searchMeaningInJapaneseAi(meaningWord),
@@ -94,6 +97,15 @@ export const useDictionary = (repository: DictionaryRepository = defaultReposito
   const resetMeaning = () => {
     setMeaningWord('');
   };
+
+  const refreshSearch = async () => {
+    await Promise.all([refetchSearchWord(), refetchSampleSentences()]);
+  };
+
+  const refreshMeaning = async () => {
+    await refetchMeaningResult();
+  };
+
   useEffect(() => {
     if (isSearchedWordResultError) {
       toast({
@@ -135,6 +147,8 @@ export const useDictionary = (repository: DictionaryRepository = defaultReposito
     searchAi,
     searchCompareWords,
     searchMeaning,
+    refreshSearch,
+    refreshMeaning,
     resetAiResponse,
     resetCompareResponse,
     resetMeaning,
@@ -161,6 +175,8 @@ export interface UseDictionaryType {
   searchAi: (word: string) => void;
   searchCompareWords: (words: string[]) => void;
   searchMeaning: (word: string) => void;
+  refreshSearch: () => Promise<void>;
+  refreshMeaning: () => Promise<void>;
   resetAiResponse: () => void;
   resetCompareResponse: () => void;
   resetMeaning: () => void;

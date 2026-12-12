@@ -17,7 +17,8 @@ export function useFlashCard(repository: FlashCardRepository = defaultRepository
 
   const {
     data: decks = [],
-    isFetching: isLoadingDecks,
+    isLoading: isLoadingDecks,
+    isFetching: isFetchingDecks,
     refetch: refetchDecks,
     isError: isDecksError,
   } = useQuery({
@@ -163,6 +164,7 @@ export function useFlashCard(repository: FlashCardRepository = defaultRepository
     setDefaultDeck: setDefaultDeck.mutate,
     decks,
     isLoading: isLoadingDecks,
+    isRefreshing: isFetchingDecks && !isLoadingDecks,
     isEditDeckLoading: sincronizeDeck.isPending,
   };
 }
@@ -181,5 +183,6 @@ export interface useFlashCardType {
   setDefaultDeck: (deckId: string) => void;
   decks: DeckModel[];
   isLoading: boolean;
+  isRefreshing: boolean;
   isEditDeckLoading: boolean;
 }

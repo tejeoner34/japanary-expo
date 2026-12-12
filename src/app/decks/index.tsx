@@ -30,8 +30,16 @@ export default function DecksPage() {
   const router = useRouter();
   const [isDeckFormVisible, setIsDeckFormVisible] = useState(false);
   const [isFlashCardFormVisible, setIsFlashCardFormVisible] = useState(false);
-  const { isLoading, decks, createDeck, editDeck, deleteDeck, createFlashCard, refetchDecks } =
-    useFlashCardsContext();
+  const {
+    isLoading,
+    isRefreshing,
+    decks,
+    createDeck,
+    editDeck,
+    deleteDeck,
+    createFlashCard,
+    refetchDecks,
+  } = useFlashCardsContext();
 
   const handleNavigation = (deck: DeckModel) => {
     if (deck.cards.pendingStudyAmount === 0) return;
@@ -63,7 +71,7 @@ export default function DecksPage() {
 
   return (
     <ProtectedRoute>
-      <FlashCardsModuleLayout>
+      <FlashCardsModuleLayout onRefresh={refetchDecks} refreshing={isRefreshing}>
         <CustomText tag="h1" text="Your decks" />
         <View style={styles.decks}>
           {decks.map((deck) => (

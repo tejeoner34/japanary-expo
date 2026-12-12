@@ -26,6 +26,7 @@ export {
 export * as errors from './errors';
 export { default as Header } from './Header';
 export { Input, TextInputError, TextInputLabel } from './input';
+export { default as RefreshableScrollView } from './RefreshableScrollView';
 export { Label } from './label';
 export {
   Select,
