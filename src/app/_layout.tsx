@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View, useColorScheme } from 'react-native';
+import { Platform, StyleSheet, View, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider, queryClient } from '@/common/config/react-query';
@@ -23,6 +23,12 @@ export default function RootLayout() {
               <DictionaryContextProvider>
                 <FlashCardsContextProvider>
                   <View style={[styles.root, { backgroundColor: theme.background }]}>
+                    {Platform.OS === 'web' ? (
+                      <View
+                        pointerEvents="none"
+                        style={[styles.topFill, { backgroundColor: theme.backgroundTertiary }]}
+                      />
+                    ) : null}
                     <StatusBar style="auto" />
                     <Header />
                     <Stack screenOptions={{ headerShown: false }} />
@@ -41,5 +47,12 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  topFill: {
+    position: 'fixed' as unknown as 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 56,
   },
 });

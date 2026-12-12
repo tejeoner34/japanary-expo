@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/hooks/useAuth';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
   const { isUserLogged, signOutUser } = useAuth();
@@ -26,6 +28,7 @@ export default function Header() {
         styles.header,
         {
           backgroundColor: theme.backgroundTertiary,
+          paddingTop: insets.top + Spacing.two,
         },
       ]}>
       <View style={styles.nav}>
