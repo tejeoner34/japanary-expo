@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { ActivityIndicator, ScrollViewProps, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -16,13 +16,11 @@ const PULL_RESISTANCE = 0.5;
 const ACTIVATION_DISTANCE = 8;
 
 type RefreshableScrollViewProps = ScrollViewProps & {
-  onRefresh?: () => void;
-  refreshing?: boolean;
+  onRefresh?: () => void | Promise<unknown>;
 };
 
 export default function RefreshableScrollView({
   onRefresh,
-  refreshing = false,
   children,
   style,
   contentContainerStyle,
@@ -34,14 +32,27 @@ export default function RefreshableScrollView({
   const startY = useSharedValue(0);
   const pull = useSharedValue(0);
   const active = useSharedValue(false);
+  const isRefreshing = useSharedValue(false);
 
   const scrollHandler = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
 
-  const triggerRefresh = useCallback(() => {
-    onRefresh?.();
-  }, [onRefresh]);
+  const runRefresh = useCallback(async () => {
+    if (isRefreshing.value) return;
+
+    isRefreshing.set(true);
+    pull.set(withTiming(PULL_THRESHOLD, { duration: 150 }));
+
+    try {
+      await onRefresh?.();
+    } catch {
+      // Errors are handled by the caller.
+    } finally {
+      isRefreshing.set(false);
+        pull.set(withTiming(0, { duration: 200 }));
+    }
+  }, [isRefreshing, onRefresh, pull]);
 
   const gesture = Gesture.Pan()
     .enabled(!!onRefresh)
@@ -60,7 +71,7 @@ export default function RefreshableScrollView({
       const deltaX = touch.absoluteX - startX.value;
       const deltaY = touch.absoluteY - startY.value;
 
-      if (scrollY.value > 0) {
+      if (isRefreshing.value || scrollY.value > 0) {
         stateManager.fail();
         return;
       }
@@ -83,22 +94,18 @@ export default function RefreshableScrollView({
     .onUpdate((event) => {
       if (scrollY.value > 0) return;
       const distance = Math.max(0, event.translationY) * PULL_RESISTANCE;
-      pull.value = Math.min(distance, MAX_PULL_DISTANCE);
+      pull.set(Math.min(distance, MAX_PULL_DISTANCE));
     })
     .onEnd(() => {
       if (pull.value >= PULL_THRESHOLD) {
-        runOnJS(triggerRefresh)();
+        runOnJS(runRefresh)();
       } else {
-        pull.value = withTiming(0, { duration: 200 });
+      pull.set(withTiming(0, { duration: 200 }));
       }
     })
     .onFinalize(() => {
       active.value = false;
     });
-
-  useEffect(() => {
-    pull.value = withTiming(refreshing ? PULL_THRESHOLD : 0, { duration: 200 });
-  }, [refreshing, pull]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     height: pull.value,

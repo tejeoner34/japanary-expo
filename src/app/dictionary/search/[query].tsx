@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import DictionaryModuleLayout from '@/dictionary/layout/DictionaryModuleLayout';
@@ -13,7 +13,6 @@ import { Spacing } from '@/constants/theme';
 export default function SearchResultsScreen() {
   const router = useRouter();
   const { query } = useLocalSearchParams<{ query: string }>();
-  const [refreshing, setRefreshing] = useState(false);
 
   const {
     searchWord,
@@ -30,15 +29,6 @@ export default function SearchResultsScreen() {
     router.push(`/dictionary/search/${word}`);
   };
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try {
-      await refreshSearch();
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
   useEffect(() => {
     if (query) {
       searchWord(query);
@@ -49,8 +39,7 @@ export default function SearchResultsScreen() {
     <DictionaryModuleLayout
       searchBar={<Form onSubmit={handleSearch} value={query} hasDeleteAction />}>
       <RefreshableScrollView
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
+        onRefresh={refreshSearch}
         style={styles.results}
         contentContainerStyle={styles.resultsContent}>
         {showNoResultsTpl ? (

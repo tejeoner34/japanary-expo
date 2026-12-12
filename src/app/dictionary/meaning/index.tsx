@@ -22,7 +22,6 @@ export default function MeaningScreen() {
 
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [newCard, setNewCard] = useState<FlashCard | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (query) {
@@ -50,20 +49,10 @@ export default function MeaningScreen() {
     setIsFormVisible(false);
   };
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try {
-      await refreshMeaning();
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
   return (
     <DictionaryModuleLayout searchBar={<Form onSubmit={handleSearch} hasDeleteAction />}>
       <RefreshableScrollView
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
+        onRefresh={refreshMeaning}
         style={styles.result}
         contentContainerStyle={styles.resultContent}>
         {!meaningResult && !isMeaningLoading && (

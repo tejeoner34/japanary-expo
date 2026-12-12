@@ -4,20 +4,17 @@ import { Spacing } from '@/constants/theme';
 
 type FlashCardsModuleLayoutProps = {
   children?: React.ReactNode;
-  onRefresh?: () => void;
-  refreshing?: boolean;
+  onRefresh?: () => void | Promise<unknown>;
 };
 
 export default function FlashCardsModuleLayout({
   children,
   onRefresh,
-  refreshing,
 }: FlashCardsModuleLayoutProps) {
   if (onRefresh) {
     return (
       <RefreshableScrollView
         onRefresh={onRefresh}
-        refreshing={refreshing}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled">
         {children}
